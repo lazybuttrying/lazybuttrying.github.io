@@ -49,10 +49,27 @@
   .card.alarm h2 { color: #b91c1c; }
   .warn.alert { background: #fef2f2; border-color: #f87171; color: #991b1b; }
   .reg-row { max-width: 560px; margin: 10px auto 0; text-align: center; }
+  .mode-tabs { display: flex; gap: 8px; max-width: 560px; margin: 18px auto 14px; }
+  .mode-tab { flex: 1; padding: 11px 0; border: 1px solid #111827; border-radius: 10px; background: #fff; color: #111827; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .mode-tab.active { background: #111827; color: #fff; }
   .reg-btn { display: inline-block; padding: 7px 14px; border: 1px solid #1a1a1a;
              border-radius: 20px; background: #1a1a1a; color: #fff;
              text-decoration: none; font-size: 13px; font-weight: 600; }
   .reg-hint { display: block; margin-top: 6px; font-size: 12px; color: #888; }
+  .req-wrap { max-width: 640px; margin: 14px auto 0; background: #fff;
+              border: 1px solid #e5e5e5; border-radius: 14px; overflow: hidden;
+              text-align: left; }
+  .req-note { padding: 10px 14px; font-size: 12.5px; color: #666;
+              background: #f7f8fa; text-align: center; line-height: 1.6; }
+  .req-form { padding: 14px 16px 16px; }
+  .req-form input { width: 100%; box-sizing: border-box; padding: 10px 12px;
+                    border: 1px solid #ddd; border-radius: 8px; font-size: 14.5px;
+                    margin-bottom: 10px; background: #fff; color: #1a1a1a; }
+  .req-send-row { text-align: center; }
+  .req-status { margin-top: 10px; font-size: 13.5px; color: #666;
+                min-height: 18px; text-align: center; }
+  .req-status.ok { color: #15803d; font-weight: 600; }
+  .req-status.err { color: #b91c1c; font-weight: 600; }
   .ana-status { max-width: 560px; margin: 14px auto 0; display: flex;
                 align-items: center; justify-content: center; gap: 10px;
                 background: #eff6ff; border: 1px solid #93c5fd;
@@ -147,6 +164,11 @@
   <div class="hero">
     <h1 data-i18n="page_title">사건별 시장 반응</h1>
     <p class="sub" data-i18n="page_sub">사건을 검색하거나 아래에서 고르면, 그 사건 전후의 스프레드를 내 거래 데이터로 보여줍니다.</p>
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabSearchBtn" type="button" data-i18n="tab_search">사건 검색</button>
+      <button class="mode-tab" id="tabRequestBtn" type="button" data-i18n="tab_request">등록 요청</button>
+    </div>
+    <div id="searchPanel">
     <div class="search-wrap">
       <div class="search-box">
         <span class="mag">⌕</span>
@@ -155,7 +177,17 @@
       <div class="search-drop" id="searchDrop"></div>
     </div>
     <div class="warn" id="warnBox" data-i18n="search_warn">주의: 이 페이지는 회사채 사건만 다룹니다. 국고채나 금리 일반 기사는 회사채 스프레드로 읽을 수 없어 검색되지 않습니다.</div>
-    <div class="reg-row"><a class="reg-btn" href="https://github.com/lazybuttrying/bond-credit-monitor/issues/new?template=event-registration.yml" target="_blank" rel="noopener" data-i18n="reg_btn">사건 등록하기</a><span class="reg-hint" data-i18n="reg_hint">누구나 기사 링크로 사건을 등록할 수 있습니다. 검토를 거쳐 승인되면 모두에게 보입니다.</span></div>
+    </div>
+    <div class="req-wrap" id="reqWrap" style="display:none">
+      <div class="req-note" data-i18n="req_note">링크와 이메일을 넣고 보내기를 누르면 요청이 접수됩니다. 확인 후 등록됩니다.</div>
+      <div class="req-form">
+        <input type="text" id="reqLink" placeholder="기사 링크" autocomplete="off">
+        <input type="email" id="reqEmail" placeholder="이메일" autocomplete="email">
+        <input type="text" id="reqNote" placeholder="남길 말 (선택)" autocomplete="off">
+        <div class="req-send-row"><button class="reg-btn" id="reqSend" type="button" data-i18n="req_send_btn">요청 보내기</button></div>
+        <div class="req-status" id="reqStatus"></div>
+      </div>
+    </div>
     <div class="ana-status" id="anaStatus" style="display:none"><span class="spin"></span><span id="anaStatusText"></span></div>
     <div class="past-label" data-i18n="past_label">이전 사건</div>
     <div class="events center" id="eventBtns"></div>
@@ -193,7 +225,7 @@
 </div>
 
 <script>
-window.EVENTS_DATA = {"events": [{"id": "mar-shock", "title": "3월 중동 오일쇼크", "title_en": "March Middle East Oil Shock", "date_label": "2026년 3월", "date_label_en": "March 2026", "topic": ["중동발 유가 충격에 국고 수익률 급등", "1분기 일반채 발행 34.52조원, 전년 대비 24% 감소"], "topic_en": ["KTB yields spiked on the Middle East oil shock", "Q1 regular bond issuance 34.52tn KRW, down 24% year on year"], "sources": [{"topic": "1분기 일반채 발행 24% 급감", "topic_en": "Q1 regular bond issuance plunges 24%", "outlet": "서울경제", "outlet_en": "Seoul Economic Daily", "url": "https://en.sedaily.com/news/2026/03/30/corporate-bond-issuance-plunges-24-percent-as-rates-spike"}, {"topic": "3월 금융시장 동향", "topic_en": "March financial market trends", "outlet": "한국은행", "outlet_en": "Bank of Korea", "url": "https://www.korea.net/Government/Briefing-Room/Press-Releases/view?articleId=8644&insttCode=A110427&type=O"}, {"topic": "3월 채권 발행 19.54조원", "topic_en": "March bond issuance 19.54tn KRW", "outlet": "연합뉴스", "outlet_en": "Yonhap News", "url": "https://m.korean-vibe.com/news/newsview.php?ncode=179528853429716"}]}, {"id": "jr-default", "title": "4/27 JR글로벌리츠 부도", "title_en": "Apr 27 JR Global REIT Default", "date_label": "2026년 4월 27일", "date_label_en": "April 27, 2026", "topic": ["JR글로벌리츠 400억 단기채 부도, 상장리츠 첫 회생 신청", "등급 A-에서 D로 강등, 소액주주 약 2만 8천 명"], "topic_en": ["JR Global REIT defaulted on 40bn KRW of short-term bonds, the first listed REIT to file for rehabilitation", "Rating cut from A- to D, about 28,000 retail shareholders"], "sources": [{"topic": "JR글로벌리츠 부도, 첫 상장리츠 회생", "topic_en": "JR Global REIT default, first listed REIT rehabilitation", "outlet": "아시아경제", "outlet_en": "Asia Business Daily", "url": "https://www.asiae.co.kr/en/article/2026043016182113283"}, {"topic": "4월 채권 발행 22.20조원", "topic_en": "April bond issuance 22.20tn KRW", "outlet": "연합뉴스", "outlet_en": "Yonhap News", "url": "https://en.yna.co.kr/view/AEN20260601007300320"}]}, {"id": "joongang", "title": "6/12 중앙그룹 위기", "title_en": "Jun 12 JoongAng Group Crisis", "date_label": "2026년 6월 12일", "date_label_en": "June 12, 2026", "topic": ["JTBC 206억 부도, 중앙그룹 계열사 5곳 회생 신청", "그룹 부채 약 2.75조원, 등급 D·CCC·B-로 강등"], "topic_en": ["JTBC defaulted on 20.6bn KRW, five JoongAng Group affiliates filed for rehabilitation", "Group debt about 2.75tn KRW, ratings cut to D, CCC and B-"], "sources": [{"topic": "중앙그룹 투기등급 강등", "topic_en": "JoongAng Group cut to speculative grade", "outlet": "연합인포맥스", "outlet_en": "Yonhap Infomax", "url": "https://en.infomaxai.com/news/articleView.html?idxno=125357"}, {"topic": "중앙그룹 연쇄 부도·회생", "topic_en": "JoongAng Group serial defaults and rehabilitation filings", "outlet": "연합인포맥스", "outlet_en": "Yonhap Infomax", "url": "https://en.infomaxai.com/news/articleView.html?idxno=126185"}, {"topic": "상반기 순발행 2016년 이후 최저", "topic_en": "First-half net issuance lowest since 2016", "outlet": "매일경제", "outlet_en": "Maeil Business Newspaper", "url": "https://www.mk.co.kr/en/stock/12090707"}]}, {"id": "summer", "title": "7/16 인상 ~ 9/15 고점", "title_en": "Jul 16 Hike to Sep 15 Peak", "date_label": "2026년 7월 16일 ~ 9월 15일", "date_label_en": "July 16 - September 15, 2026", "topic": ["기준금리 2.50%→2.75% 첫 인상 (7/16), 3.00% 두 번째 인상 (8/27)", "AA- 3년물 4.750% 연중 최고 (9/15), 9~10월 만기 13.47조원"], "topic_en": ["First hike 2.50% to 2.75% (Jul 16), second hike to 3.00% (Aug 27)", "AA- 3Y at 4.750%, a year high (Sep 15); 13.47tn KRW maturing in Sep-Oct"], "sources": [{"topic": "기준금리 2.75% 첫 인상", "topic_en": "First hike to 2.75%", "outlet": "한국은행", "outlet_en": "Bank of Korea", "url": "https://www.bok.or.kr/eng/bbs/E0000634/view.do?nttId=11062944&searchCnd=1&searchKwd&depth2=400417&depth3=400423&depth=400423&pageUnit=10&pageIndex=1&programType=newsDataEng&menuNo=400423&oldMenuNo=400423"}, {"topic": "기준금리 3.00% 두 번째 인상", "topic_en": "Second hike to 3.00%", "outlet": "SBS", "outlet_en": "SBS", "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008725743"}, {"topic": "7월 스프레드 67.5bp에서 72.0bp로 확대", "topic_en": "July spreads widen from 67.5bp to 72.0bp", "outlet": "이데일리", "outlet_en": "Edaily", "url": "https://en.edaily.co.kr/news/eda202608025023/"}, {"topic": "9~10월 만기 13.47조원", "topic_en": "13.47tn KRW maturing in Sep-Oct", "outlet": "연합인포맥스", "outlet_en": "Yonhap Infomax", "url": "https://en.infomaxai.com/news/articleView.html?idxno=138173"}, {"topic": "AA- 3년물 연중 최고 4.750%", "topic_en": "AA- 3Y at a year-high 4.750%", "outlet": "이데일리", "outlet_en": "Edaily", "url": "https://en.edaily.co.kr/news/eda202609185678/"}]}, {"id": "kofr-loans", "title": "10/26 KOFR 기반 기업대출 출시", "title_en": "Oct 26 KOFR-Based Corporate Loans Launch", "date_label": "2026년 10월 26일 (사전 베이스라인)", "date_label_en": "October 26, 2026 (pre-event baseline)", "topic": ["산업은행과 기업은행이 KOFR 기반 기업대출을 시작, 각 5천억원씩 합계 1조원", "기준금리는 30일 평균 KOFR, 만기 최대 1년, 지방 중소기업 우대금리 적용", "가계대출 적용은 아직 논의 중이라 후속 관찰 항목이다"], "topic_en": ["KDB and IBK start KOFR-based corporate loans, 500bn KRW each, 1tn KRW in total", "Benchmark is the 30-day average KOFR, maturities up to 1 year, preferential rates for regional SMEs", "Household loan adoption is still under discussion, a follow-up watch item"], "sources": [{"topic": "Korea Launches First KOFR-Based Corporate Loans, Household Rollout Pending", "topic_en": "Korea Launches First KOFR-Based Corporate Loans, Household Rollout Pending", "outlet": "서울경제", "outlet_en": "Seoul Economic Daily", "url": "https://en.sedaily.com/finance/2026/10/25/korea-launches-first-kofr-based-corporate-loans-household"}]}, {"id": "reg-20260904-383", "title": "9/4 현대캐피탈 녹색채권 발행", "title_en": "Sep 4 Hyundai Capital Green Bond Issuance", "date_label": "2026-09-04", "date_label_en": "2026-09-04", "issuer_name": "현대캐피탈", "registered": true, "topic": ["현대캐피탈이 K-택소노미 가이드에 따른 총 3,500억 원 규모의 원화 녹색채권을 발행했다.", "이번 발행으로 현대캐피탈의 국내외 누적 ESG 채권 발행 규모는 10조 8,000억 원에 달하게 됐다."], "topic_en": ["현대캐피탈이 K-택소노미 가이드에 따른 총 3,500억 원 규모의 원화 녹색채권을 발행했다.", "이번 발행으로 현대캐피탈의 국내외 누적 ESG 채권 발행 규모는 10조 8,000억 원에 달하게 됐다."], "sources": [{"topic": "현대캐피탈, 3,500억 원 규모 녹색채권 발행", "topic_en": "현대캐피탈, 3,500억 원 규모 녹색채권 발행", "outlet": "현대자동차그룹", "outlet_en": "Hyundai Motor Group", "url": "https://www.hyundaimotorgroup.com/ko/news/hyundai-capital-green-bond-issuance"}]}]};
+window.EVENTS_DATA = {"events": [{"id": "mar-shock", "title": "3월 중동 오일쇼크", "title_en": "March Middle East Oil Shock", "date_label": "2026년 3월", "date_label_en": "March 2026", "search": "3월 중동 오일쇼크 march middle east oil shock 2026년 3월 march 2026 수익률은 뛰었는데 스프레드는 전 그룹이 좁아졌다 (은행 23.8→11.4bp, 일반회사채 53.0→33.3bp). 국고가 더 뛰었다 yields jumped, but spreads narrowed in every group (banks 23.8→11.4bp, regular corporates 53.0→33.3bp). ktbs rose even more. 3월 한 달 시장 중앙값 38.1bp → 24.8bp market median through march 38.1bp → 24.8bp 중동발 유가 충격에 국고 수익률 급등 1분기 일반채 발행 34.52조원, 전년 대비 24% 감소 ktb yields spiked on the middle east oil shock q1 regular bond issuance 34.52tn krw, down 24% year on year 회사채 (상업은행채, 일반회사채) corporate bonds (commercial bank bonds, regular corporates) 국고채권 korea treasury bonds 1분기 일반채 발행 24% 급감 q1 regular bond issuance plunges 24% 서울경제 seoul economic daily https://en.sedaily.com/news/2026/03/30/corporate-bond-issuance-plunges-24-percent-as-rates-spike 3월 금융시장 동향 march financial market trends 한국은행 bank of korea https://www.korea.net/government/briefing-room/press-releases/view?articleid=8644&insttcode=a110427&type=o 3월 채권 발행 19.54조원 march bond issuance 19.54tn krw 연합뉴스 yonhap news https://m.korean-vibe.com/news/newsview.php?ncode=179528853429716", "topic": ["중동발 유가 충격에 국고 수익률 급등", "1분기 일반채 발행 34.52조원, 전년 대비 24% 감소"], "topic_en": ["KTB yields spiked on the Middle East oil shock", "Q1 regular bond issuance 34.52tn KRW, down 24% year on year"], "sources": [{"topic": "1분기 일반채 발행 24% 급감", "topic_en": "Q1 regular bond issuance plunges 24%", "outlet": "서울경제", "outlet_en": "Seoul Economic Daily", "url": "https://en.sedaily.com/news/2026/03/30/corporate-bond-issuance-plunges-24-percent-as-rates-spike"}, {"topic": "3월 금융시장 동향", "topic_en": "March financial market trends", "outlet": "한국은행", "outlet_en": "Bank of Korea", "url": "https://www.korea.net/Government/Briefing-Room/Press-Releases/view?articleId=8644&insttCode=A110427&type=O"}, {"topic": "3월 채권 발행 19.54조원", "topic_en": "March bond issuance 19.54tn KRW", "outlet": "연합뉴스", "outlet_en": "Yonhap News", "url": "https://m.korean-vibe.com/news/newsview.php?ncode=179528853429716"}]}, {"id": "jr-default", "title": "4/27 JR글로벌리츠 부도", "title_en": "Apr 27 JR Global REIT Default", "date_label": "2026년 4월 27일", "date_label_en": "April 27, 2026", "search": "4/27 jr글로벌리츠 부도 apr 27 jr global reit default 2026년 4월 27일 april 27, 2026 타리츠는 59.3→64.9bp로 소폭 넓어졌다. 건설업 중앙값 하락 (119.5→64.8bp)은 넓었던 종목들의 거래가 끊긴 구성 효과에 가깝다 (sk에코플랜트 120.9→101.2bp, 현대건설 33.9→25.6bp). 시장 전체 전이는 없었다 other reits widened slightly, 59.3→64.9bp. the construction median's drop (119.5→64.8bp) is mostly a composition effect: the widest names stopped trading (sk에코플랜트 120.9→101.2bp, 현대건설 33.9→25.6bp). there was no market-wide contagion. 사건 전 20일 중앙값 33.5bp → 사건 후 20일 31.9bp (사건일 34.4bp) median 20d before 33.5bp → 20d after 31.9bp (event day 34.4bp) 부동산업은 이 기간 거래된 민간 발행자가 롯데물산, 한국토지신탁 등 5곳에 그치고 하루 3건 이상 거래일이 거의 없어 별도 선을 그을 수 없었다. real estate could not get its own line: only five private issuers (롯데물산, 한국토지신탁 and others) traded in this window, with almost no days of 3+ trades. jr글로벌리츠 400억 단기채 부도, 상장리츠 첫 회생 신청 등급 a-에서 d로 강등, 소액주주 약 2만 8천 명 jr global reit defaulted on 40bn krw of short-term bonds, the first listed reit to file for rehabilitation rating cut from a- to d, about 28,000 retail shareholders 타리츠·건설업 스프레드 (bp) 타리츠는 jr 제외, 건설업은 건설기계·도로공사 제외. 점선은 시장 전체 중앙값이다. other reits and construction spreads (bp) other reits exclude jr; construction excludes construction machinery and road corporations. the dotted line is the whole-market median. jr글로벌리츠 jr global reit 타리츠, 건설업 other reits, construction jr글로벌리츠 부도, 첫 상장리츠 회생 jr global reit default, first listed reit rehabilitation 아시아경제 asia business daily https://www.asiae.co.kr/en/article/2026043016182113283 4월 채권 발행 22.20조원 april bond issuance 22.20tn krw 연합뉴스 yonhap news https://en.yna.co.kr/view/aen20260601007300320 인상 hike", "topic": ["JR글로벌리츠 400억 단기채 부도, 상장리츠 첫 회생 신청", "등급 A-에서 D로 강등, 소액주주 약 2만 8천 명"], "topic_en": ["JR Global REIT defaulted on 40bn KRW of short-term bonds, the first listed REIT to file for rehabilitation", "Rating cut from A- to D, about 28,000 retail shareholders"], "sources": [{"topic": "JR글로벌리츠 부도, 첫 상장리츠 회생", "topic_en": "JR Global REIT default, first listed REIT rehabilitation", "outlet": "아시아경제", "outlet_en": "Asia Business Daily", "url": "https://www.asiae.co.kr/en/article/2026043016182113283"}, {"topic": "4월 채권 발행 22.20조원", "topic_en": "April bond issuance 22.20tn KRW", "outlet": "연합뉴스", "outlet_en": "Yonhap News", "url": "https://en.yna.co.kr/view/AEN20260601007300320"}]}, {"id": "joongang", "title": "6/12 중앙그룹 위기", "title_en": "Jun 12 JoongAng Group Crisis", "date_label": "2026년 6월 12일", "date_label_en": "June 12, 2026", "search": "6/12 중앙그룹 위기 jun 12 joongang group crisis 2026년 6월 12일 june 12, 2026 은행만 조금 넓어졌고 (16.9→20.0bp) 일반회사채는 좁아졌다 (45.0→42.7bp). 시장 전체로 번지지 않았다. 언론계는 아래 차트처럼 중앙일보가 3~4월에 이미 340bp대에서 거래됐다 only banks widened slightly (16.9→20.0bp); regular corporates narrowed (45.0→42.7bp). it did not spread to the whole market. in media, as the chart below shows, 중앙일보 was already trading in the 340bp range in march and april. 사건 전 20일 중앙값 32.9bp → 사건 후 20일 35.0bp (사건일 31.2bp) median 20d before 32.9bp → 20d after 35.0bp (event day 31.2bp) jtbc 206억 부도, 중앙그룹 계열사 5곳 회생 신청 그룹 부채 약 2.75조원, 등급 d·ccc·b-로 강등 jtbc defaulted on 20.6bn krw, five joongang group affiliates filed for rehabilitation group debt about 2.75tn krw, ratings cut to d, ccc and b- 언론계 스프레드 (2026년 전체, bp) 중앙일보는 3~4월에 이미 320~366bp대에서 거래되며 위기 전부터 스트레스를 반영했고, 6월 전후로는 거래가 끊겼다. sbs는 거래일이 6일뿐이라 큰 파란 마름모로 표시했다. 점선은 시장 전체 중앙값이다. media spreads (full-year 2026, bp) 중앙일보 already traded in the 320-366bp range in march and april, pricing stress well before the crisis, and stopped trading around june. sbs traded on only six days, so it is shown as large blue diamonds. the dotted line is the whole-market median. 중앙그룹 (에스엘엘중앙, 중앙일보) joongang group (sll joongang, joongang ilbo) sbs (언론 피어) sbs (media peer) 중앙그룹 투기등급 강등 joongang group cut to speculative grade 연합인포맥스 yonhap infomax https://en.infomaxai.com/news/articleview.html?idxno=125357 중앙그룹 연쇄 부도·회생 joongang group serial defaults and rehabilitation filings 연합인포맥스 yonhap infomax https://en.infomaxai.com/news/articleview.html?idxno=126185 상반기 순발행 2016년 이후 최저 first-half net issuance lowest since 2016 매일경제 maeil business newspaper https://www.mk.co.kr/en/stock/12090707 인상 hike 인상 hike", "topic": ["JTBC 206억 부도, 중앙그룹 계열사 5곳 회생 신청", "그룹 부채 약 2.75조원, 등급 D·CCC·B-로 강등"], "topic_en": ["JTBC defaulted on 20.6bn KRW, five JoongAng Group affiliates filed for rehabilitation", "Group debt about 2.75tn KRW, ratings cut to D, CCC and B-"], "sources": [{"topic": "중앙그룹 투기등급 강등", "topic_en": "JoongAng Group cut to speculative grade", "outlet": "연합인포맥스", "outlet_en": "Yonhap Infomax", "url": "https://en.infomaxai.com/news/articleView.html?idxno=125357"}, {"topic": "중앙그룹 연쇄 부도·회생", "topic_en": "JoongAng Group serial defaults and rehabilitation filings", "outlet": "연합인포맥스", "outlet_en": "Yonhap Infomax", "url": "https://en.infomaxai.com/news/articleView.html?idxno=126185"}, {"topic": "상반기 순발행 2016년 이후 최저", "topic_en": "First-half net issuance lowest since 2016", "outlet": "매일경제", "outlet_en": "Maeil Business Newspaper", "url": "https://www.mk.co.kr/en/stock/12090707"}]}, {"id": "summer", "title": "7/16 인상 ~ 9/15 고점", "title_en": "Jul 16 Hike to Sep 15 Peak", "date_label": "2026년 7월 16일 ~ 9월 15일", "date_label_en": "July 16 - September 15, 2026", "search": "7/16 인상 ~ 9/15 고점 jul 16 hike to sep 15 peak 2026년 7월 16일 ~ 9월 15일 july 16 - september 15, 2026 긴축 국면 전체로 보면 시장 중앙값은 32.5→37.3bp로 소폭 넓어졌고, 은행 (10.6→34.2bp)과 일반회사채 (46.1→50.2bp)는 넓어졌다. 중간에 7/16 당일 40.4bp로 튀고 9/15 당일 30.0bp로 좁아지는 등락이 있었다 across the tightening phase, the market median widened slightly, 32.5→37.3bp, with banks (10.6→34.2bp) and regular corporates (46.1→50.2bp) wider. in between, it spiked to 40.4bp on jul 16 itself and narrowed to 30.0bp on sep 15. 윈도우 앞 20일 중앙값 32.7bp → 뒤 20일 42.8bp (7/16 당일 40.4bp, 9/15 당일 30.0bp) median, first 20d of window 32.7bp → last 20d 42.8bp (jul 16 itself 40.4bp, sep 15 itself 30.0bp) 기준금리 2.50%→2.75% 첫 인상 (7/16), 3.00% 두 번째 인상 (8/27) aa- 3년물 4.750% 연중 최고 (9/15), 9~10월 만기 13.47조원 first hike 2.50% to 2.75% (jul 16), second hike to 3.00% (aug 27) aa- 3y at 4.750%, a year high (sep 15); 13.47tn krw maturing in sep-oct 회사채 (상업은행채, 일반회사채) corporate bonds (commercial bank bonds, regular corporates) 국고채권 korea treasury bonds 기준금리 2.75% 첫 인상 first hike to 2.75% 한국은행 bank of korea https://www.bok.or.kr/eng/bbs/e0000634/view.do?nttid=11062944&searchcnd=1&searchkwd&depth2=400417&depth3=400423&depth=400423&pageunit=10&pageindex=1&programtype=newsdataeng&menuno=400423&oldmenuno=400423 기준금리 3.00% 두 번째 인상 second hike to 3.00% sbs sbs https://news.sbs.co.kr/english/article.do?news_id=n1008725743 7월 스프레드 67.5bp에서 72.0bp로 확대 july spreads widen from 67.5bp to 72.0bp 이데일리 edaily https://en.edaily.co.kr/news/eda202608025023/ 9~10월 만기 13.47조원 13.47tn krw maturing in sep-oct 연합인포맥스 yonhap infomax https://en.infomaxai.com/news/articleview.html?idxno=138173 aa- 3년물 연중 최고 4.750% aa- 3y at a year-high 4.750% 이데일리 edaily https://en.edaily.co.kr/news/eda202609185678/ 인상 hike 인상 hike 고점 peak", "topic": ["기준금리 2.50%→2.75% 첫 인상 (7/16), 3.00% 두 번째 인상 (8/27)", "AA- 3년물 4.750% 연중 최고 (9/15), 9~10월 만기 13.47조원"], "topic_en": ["First hike 2.50% to 2.75% (Jul 16), second hike to 3.00% (Aug 27)", "AA- 3Y at 4.750%, a year high (Sep 15); 13.47tn KRW maturing in Sep-Oct"], "sources": [{"topic": "기준금리 2.75% 첫 인상", "topic_en": "First hike to 2.75%", "outlet": "한국은행", "outlet_en": "Bank of Korea", "url": "https://www.bok.or.kr/eng/bbs/E0000634/view.do?nttId=11062944&searchCnd=1&searchKwd&depth2=400417&depth3=400423&depth=400423&pageUnit=10&pageIndex=1&programType=newsDataEng&menuNo=400423&oldMenuNo=400423"}, {"topic": "기준금리 3.00% 두 번째 인상", "topic_en": "Second hike to 3.00%", "outlet": "SBS", "outlet_en": "SBS", "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008725743"}, {"topic": "7월 스프레드 67.5bp에서 72.0bp로 확대", "topic_en": "July spreads widen from 67.5bp to 72.0bp", "outlet": "이데일리", "outlet_en": "Edaily", "url": "https://en.edaily.co.kr/news/eda202608025023/"}, {"topic": "9~10월 만기 13.47조원", "topic_en": "13.47tn KRW maturing in Sep-Oct", "outlet": "연합인포맥스", "outlet_en": "Yonhap Infomax", "url": "https://en.infomaxai.com/news/articleView.html?idxno=138173"}, {"topic": "AA- 3년물 연중 최고 4.750%", "topic_en": "AA- 3Y at a year-high 4.750%", "outlet": "이데일리", "outlet_en": "Edaily", "url": "https://en.edaily.co.kr/news/eda202609185678/"}]}, {"id": "kofr-loans", "title": "10/26 KOFR 기반 기업대출 출시", "title_en": "Oct 26 KOFR-Based Corporate Loans Launch", "date_label": "2026년 10월 26일 (사전 베이스라인)", "date_label_en": "October 26, 2026 (pre-event baseline)", "search": "10/26 kofr 기반 기업대출 출시 oct 26 kofr-based corporate loans launch 2026년 10월 26일 (사전 베이스라인) october 26, 2026 (pre-event baseline) 사전 카드다. 사건 후 판정은 사건 후 20거래일의 중앙값이 쌓인 뒤 확정한다 this is a pre-event card. the post-event verdict will be finalized once 20 post-event trading days of medians are on record. 사건 전 20일 시장 중앙값 42.8bp (데이터 마지막 거래일 2026-11-26, 사건 후 구간은 거래일이 쌓이는 대로 추가) market median, 20d before the event 42.8bp (last data trading day 2026-11-26; the post-event window is added as trading days accumulate) 이 카드는 최근 60거래일 사전 베이스라인이다. 사건 후 60거래일 차트와 전후 20일 중앙값 판정 수치는 사건 후 데이터가 쌓이는 대로 업데이트한다. this card is a pre-event baseline over the latest 60 trading days. the post-event 60-day chart and the 20-day pre/post median verdict figures will be updated as post-event data accumulates. 차트: 사건 전 60거래일, 동일 잔존기간 국고채를 기준으로 한 상업은행채와 일반회사채 스프레드 (bp) 스프레드는 각 채권의 수익률에서 같은 날짜와 같은 잔존기간 구간에 속한 국고채 수익률 중앙값을 뺀 값이다. 검은 가로선은 국고채 기준인 0bp다. 점선은 시장 전체 중앙값이다. 선이 끊긴 구간은 해당 그룹 거래가 없어 중앙값을 못 구한 날이다. 사건일 이후 구간은 거래일이 쌓이는 대로 붙는다. 산업은행과 기업은행이 kofr 기반 기업대출을 시작, 각 5천억원씩 합계 1조원 기준금리는 30일 평균 kofr, 만기 최대 1년, 지방 중소기업 우대금리 적용 가계대출 적용은 아직 논의 중이라 후속 관찰 항목이다 kdb and ibk start kofr-based corporate loans, 500bn krw each, 1tn krw in total benchmark is the 30-day average kofr, maturities up to 1 year, preferential rates for regional smes household loan adoption is still under discussion, a follow-up watch item 정책금융채 스프레드 (bp) 정책금융채는 산업금융채권(산업은행), 중소기업은행(기업은행) 등 정책금융 발행자 기준이다. 대출 주체가 정책금융기관이라 별도 차트로 분리했다. 점선은 시장 전체 중앙값이다. policy bank bond spreads (bp) policy bank bonds are grouped by policy-finance issuers such as 산업은행 (kdb bonds) and 중소기업은행 (ibk). they are charted separately because the lenders here are policy institutions. the dotted line is the whole-market median. 정책금융 (산업은행, 기업은행) policy finance (kdb, ibk bonds) 상업은행채 commercial bank bonds korea launches first kofr-based corporate loans, household rollout pending korea launches first kofr-based corporate loans, household rollout pending 서울경제 seoul economic daily https://en.sedaily.com/finance/2026/10/25/korea-launches-first-kofr-based-corporate-loans-household", "topic": ["산업은행과 기업은행이 KOFR 기반 기업대출을 시작, 각 5천억원씩 합계 1조원", "기준금리는 30일 평균 KOFR, 만기 최대 1년, 지방 중소기업 우대금리 적용", "가계대출 적용은 아직 논의 중이라 후속 관찰 항목이다"], "topic_en": ["KDB and IBK start KOFR-based corporate loans, 500bn KRW each, 1tn KRW in total", "Benchmark is the 30-day average KOFR, maturities up to 1 year, preferential rates for regional SMEs", "Household loan adoption is still under discussion, a follow-up watch item"], "sources": [{"topic": "Korea Launches First KOFR-Based Corporate Loans, Household Rollout Pending", "topic_en": "Korea Launches First KOFR-Based Corporate Loans, Household Rollout Pending", "outlet": "서울경제", "outlet_en": "Seoul Economic Daily", "url": "https://en.sedaily.com/finance/2026/10/25/korea-launches-first-kofr-based-corporate-loans-household"}]}, {"id": "reg-20260904-383", "title": "9/4 현대캐피탈 녹색채권 발행", "title_en": "Sep 4 Hyundai Capital Green Bond Issuance", "date_label": "2026-09-04", "date_label_en": "2026-09-04", "issuer_name": "현대캐피탈", "registered": true, "topic": ["현대캐피탈이 K-택소노미 가이드에 따른 총 3,500억 원 규모의 원화 녹색채권을 발행했다.", "이번 발행으로 현대캐피탈의 국내외 누적 ESG 채권 발행 규모는 10조 8,000억 원에 달하게 됐다."], "topic_en": ["현대캐피탈이 K-택소노미 가이드에 따른 총 3,500억 원 규모의 원화 녹색채권을 발행했다.", "이번 발행으로 현대캐피탈의 국내외 누적 ESG 채권 발행 규모는 10조 8,000억 원에 달하게 됐다."], "sources": [{"topic": "현대캐피탈, 3,500억 원 규모 녹색채권 발행", "topic_en": "현대캐피탈, 3,500억 원 규모 녹색채권 발행", "outlet": "현대자동차그룹", "outlet_en": "Hyundai Motor Group", "url": "https://www.hyundaimotorgroup.com/ko/news/hyundai-capital-green-bond-issuance"}]}, {"id": "reg-20260917-g", "title": "9/17 'K뷰티 순풍'…회사채 시장서 드러난 한국콜마 …", "title_en": "9/17 'K뷰티 순풍'…회사채 시장서 드러난 한국콜마 …", "date_label": "2026-09-17", "date_label_en": "2026-09-17", "issuer_name": "", "registered": true, "topic": ["한국콜마[161890] 회사채의 신용 스프레드가 동일 등급 회사채보다 좁은 상태를 유지하며 더 낮은 금리로 자금을 조달할 수 있는 여건을 만들고 있다는 평가를 받고 있어서다.", "17일 연합인포맥스 발행사별 채권 시가평가(화면번호 4763)에 따르면 지난 16일 민평 4사 기준 한국콜마[161890] 회사채 3년물의 신용 스프레드는 110.8bp(1bp=0.01%포인트)다."], "topic_en": ["한국콜마[161890] 회사채의 신용 스프레드가 동일 등급 회사채보다 좁은 상태를 유지하며 더 낮은 금리로 자금을 조달할 수 있는 여건을 만들고 있다는 평가를 받고 있어서다.", "17일 연합인포맥스 발행사별 채권 시가평가(화면번호 4763)에 따르면 지난 16일 민평 4사 기준 한국콜마[161890] 회사채 3년물의 신용 스프레드는 110.8bp(1bp=0.01%포인트)다."], "sources": [{"topic": "'K뷰티 순풍'…회사채 시장서 드러난 한국콜마 위상", "topic_en": "'K뷰티 순풍'…회사채 시장서 드러난 한국콜마 위상", "outlet": "kbthink.com", "outlet_en": "kbthink.com", "url": "https://kbthink.com/news-list/view.html?newsId=20260917093130005"}]}]};
 </script>
 <script>
 window.ANALYSIS_DATA = null;
@@ -209,8 +241,23 @@ ko: {
   page_note: "뉴스 요약은 2026년 1~9월 회사채 뉴스 정리 기준이며 배경 설명이다. 차트는 내 거래 데이터 기준 (발행자별 5일 이동중앙값 평활 후 일별 중앙값)이다.",
   search_ph: "한국 회사채 관련 뉴스 기사 링크",
   search_warn: "주의: 이 페이지는 회사채 사건만 다룹니다. 국고채나 금리 일반 기사는 회사채 스프레드로 읽을 수 없어 검색되지 않습니다.",
-  reg_btn: "사건 등록하기",
-  reg_hint: "누구나 기사 링크로 사건을 등록할 수 있습니다. 검토를 거쳐 승인되면 모두에게 보입니다.",
+  reg_btn: "사건 등록 요청하기",
+  reg_hint: "링크와 이메일을 남기면 요청이 접수됩니다. 확인 후 등록됩니다.",
+  req_btn: "이 기사 등록 요청하기",
+  tab_search: "사건 검색",
+  tab_request: "등록 요청",
+  req_note: "링크와 이메일을 넣고 보내기를 누르면 요청이 접수됩니다. 확인 후 등록됩니다.",
+  req_link_ph: "기사 링크",
+  req_email_ph: "이메일",
+  req_send_btn: "요청 보내기",
+  req_note_ph: "남길 말 (선택)",
+  req_sending: "보내는 중입니다",
+  req_done: "요청이 접수됐습니다. 확인 후 등록됩니다.",
+  req_checking: "회사채 여부를 확인 중입니다. 잠시만 기다려 주세요.",
+  req_not_registrable: "이 기사는 등록할 수 없습니다.",
+  req_fail: "보내지 못했습니다. 링크를 확인하고 다시 시도해 주세요.",
+  req_need_link: "기사 링크를 먼저 넣어 주세요.",
+  req_need_email: "이메일을 확인해 주세요.",
   no_results: "검색 결과가 없습니다. 등록된 회사채 사건의 기사만 찾을 수 있습니다.",
   chart_fail: "차트를 불러오지 못했습니다 (차트 라이브러리 연결 실패).",
   event_loading: "사건 데이터를 불러오는 중입니다",
@@ -242,8 +289,23 @@ en: {
   page_note: "News summaries follow the Jan-Sep 2026 corporate bond news timeline and are background only. Charts use my own trade data (daily medians after per-issuer 5-day rolling-median smoothing).",
   search_ph: "Paste a link to a Korean corporate bond news article",
   search_warn: "Note: this page covers corporate bond events only. Treasury or general rates articles are not searchable, because they cannot be read as corporate bond spreads.",
-  reg_btn: "Register an event",
-  reg_hint: "Anyone can register an event with an article link. Once reviewed and approved, it becomes visible to everyone.",
+  reg_btn: "Request an event",
+  reg_hint: "Leave an article link and your email to send a request. Each request is checked before it is registered.",
+  req_btn: "Request registration for this article",
+  tab_search: "Search events",
+  tab_request: "Request registration",
+  req_note: "Enter the article link and your email, then press send. Each request is checked before it is registered.",
+  req_link_ph: "Article link",
+  req_email_ph: "Email",
+  req_send_btn: "Send request",
+  req_note_ph: "Note (optional)",
+  req_sending: "Sending",
+  req_done: "Your request was received. It will be registered after a check.",
+  req_checking: "Checking whether this is a corporate bond article. Please wait a moment.",
+  req_not_registrable: "This article cannot be registered.",
+  req_fail: "Could not send. Check the link and try again.",
+  req_need_link: "Paste the article link first.",
+  req_need_email: "Check your email address.",
   no_results: "No results. Only articles cited by registered corporate bond events can be found.",
   chart_fail: "Could not load the chart (chart library connection failed).",
   event_loading: "Loading event data",
@@ -316,13 +378,17 @@ function buildButtons() {
     b.textContent = loc(ev, 'title');
     b.dataset.id = ev.id;
     if (ev.id === currentId) b.classList.add('on');
-    b.addEventListener('click', () => render(ev.id));
+    b.addEventListener('click', () => { pushEventUrl(ev.id); render(ev.id); });
     btnWrap.appendChild(b);
   });
 }
 const searchInput = document.getElementById('eventSearch');
 const searchDrop = document.getElementById('searchDrop');
 function eventHaystack(ev) {
+  // Prebuilt at build time: every word the event card shows, lowercased.
+  if (typeof ev.search === 'string' && ev.search) return ev.search;
+  // Runtime events (link analysis) carry no prebuilt field; build one
+  // from the fields they have.
   const sourceText = (ev.sources || []).map(s =>
     [s.topic, s.topic_en, s.outlet, s.outlet_en, s.url].join(' ')).join(' ');
   return (ev.title + ' ' + (ev.title_en || '') + ' ' +
@@ -331,15 +397,27 @@ function eventHaystack(ev) {
           sourceText).toLowerCase();
 }
 function matchEvents(q) {
-  q = q.trim().toLowerCase();
-  if (!q) return EVENTS.slice();
-  return EVENTS.filter(ev => eventHaystack(ev).includes(q));
+  const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return EVENTS.slice();
+  const scored = [];
+  EVENTS.forEach((ev, idx) => {
+    const hay = eventHaystack(ev);
+    if (!tokens.every(tok => hay.includes(tok))) return;
+    const titleHay = (ev.title + ' ' + (ev.title_en || '')).toLowerCase();
+    const headHay = titleHay + ' ' + (ev.topic || []).join(' ') + ' ' +
+      (ev.topic_en || []).join(' ');
+    const tier = tokens.every(tok => titleHay.includes(tok)) ? 0
+      : tokens.every(tok => headHay.includes(tok)) ? 1 : 2;
+    scored.push({ ev, tier, idx });
+  });
+  scored.sort((a, b) => (a.tier - b.tier) || (a.idx - b.idx));
+  return scored.map(s => s.ev);
 }
 function pickEvent(id) {
-  const ev = EVENTS.find(e => e.id === id);
-  if (ev) searchInput.value = loc(ev, 'title');
+  // Keep the user's typed query in the box; only the address changes.
   searchDrop.style.display = 'none';
   if (typeof resetWarn === 'function') resetWarn();
+  pushEventUrl(id);
   render(id);
 }
 function refreshSearch() {
@@ -356,6 +434,15 @@ function refreshSearch() {
     none.textContent = t('no_results');
     searchDrop.replaceChildren(none);
     if (typeof addAnalyzeOption === 'function') addAnalyzeOption(q);
+    const rb = document.createElement('button');
+    const rl = document.createElement('span');
+    rl.textContent = t('req_btn');
+    rb.appendChild(rl);
+    rb.addEventListener('click', () => {
+      searchDrop.style.display = 'none';
+      openRequestForm(looksLikeUrl(q) ? q.trim() : '');
+    });
+    searchDrop.appendChild(rb);
   } else {
     searchDrop.innerHTML = '';
     matches.slice(0, 8).forEach(ev => {
@@ -380,13 +467,78 @@ searchInput.addEventListener('keydown', e => {
   if (e.key === 'Enter') {
     const matches = matchEvents(searchInput.value);
     if (matches.length) pickEvent(matches[0].id);
-    else if (typeof analyzeLink === 'function') analyzeLink(searchInput.value.trim());
+    else if (looksLikeUrl(searchInput.value.trim()) && typeof analyzeLink === 'function') analyzeLink(searchInput.value.trim());
   }
   if (e.key === 'Escape') searchDrop.style.display = 'none';
 });
 document.addEventListener('click', e => {
   if (!e.target.closest('.search-wrap')) searchDrop.style.display = 'none';
 });
+function setMode(mode) {
+  const isSearch = mode === 'search';
+  document.getElementById('searchPanel').style.display = isSearch ? 'block' : 'none';
+  document.getElementById('reqWrap').style.display = isSearch ? 'none' : 'block';
+  document.getElementById('tabSearchBtn').classList.toggle('active', isSearch);
+  document.getElementById('tabRequestBtn').classList.toggle('active', !isSearch);
+}
+function openRequestForm(prefill) {
+  if (prefill) document.getElementById('reqLink').value = prefill;
+  setMode('request');
+  document.getElementById('reqWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function setReqStatus(text, cls) {
+  const st = document.getElementById('reqStatus');
+  st.textContent = text;
+  st.className = 'req-status' + (cls ? ' ' + cls : '');
+}
+function pollVerdict(key, tries) {
+  if (tries <= 0) { setReqStatus(t('req_done'), 'ok'); return; }
+  fetch('api/request-status?key=' + encodeURIComponent(key))
+    .then(r => r.json())
+    .then(v => {
+      if (!v.ok) { setReqStatus(t('req_done'), 'ok'); return; }
+      if (v.status === 'accepted') { setReqStatus(t('req_done'), 'ok'); return; }
+      if (v.status === 'rejected') {
+        const reason = LANG === 'en' ? (v.reason_en || v.reason_ko) : (v.reason_ko || v.reason_en);
+        setReqStatus(t('req_not_registrable') + (reason ? ' ' + reason : ''), 'err');
+        return;
+      }
+      setTimeout(() => pollVerdict(key, tries - 1), 10000);
+    })
+    .catch(() => { setReqStatus(t('req_done'), 'ok'); });
+}
+async function sendRequest() {
+  const link = document.getElementById('reqLink').value.trim();
+  const email = document.getElementById('reqEmail').value.trim();
+  const note = document.getElementById('reqNote').value.trim();
+  if (!/^https?:\/\/\S+$/i.test(link)) {
+    setReqStatus(t('req_need_link'), 'err');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setReqStatus(t('req_need_email'), 'err');
+    return;
+  }
+  setReqStatus(t('req_sending'), '');
+  try {
+    const r = await fetch('api/request-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: link, email: email, note: note }),
+    });
+    const data = await r.json();
+    if (data.ok && data.key) {
+      setReqStatus(t('req_checking'), '');
+      pollVerdict(data.key, 30);
+    } else if (data.ok) setReqStatus(t('req_done'), 'ok');
+    else setReqStatus(t('req_fail'), 'err');
+  } catch (e) {
+    setReqStatus(t('req_fail'), 'err');
+  }
+}
+document.getElementById('tabSearchBtn').addEventListener('click', () => setMode('search'));
+document.getElementById('tabRequestBtn').addEventListener('click', () => setMode('request'));
+document.getElementById('reqSend').addEventListener('click', sendRequest);
 const GROUP_STYLE = {
   market: { width: 2, color: '#666', dash: 'dot' },
   bank: { width: 2, color: '#2563eb' },
@@ -444,8 +596,19 @@ function legendLayout() {
   };
 }
 function markerLabel(mk) { return LANG === 'en' ? (mk.label_en || mk.label) : mk.label; }
+function pushEventUrl(id) {
+  if (id === 'analyzed-link') return;
+  const u = new URL(window.location.href);
+  u.searchParams.set('event', id);
+  history.pushState(null, '', u);
+}
 function render(id) {
   currentId = id;
+  if (id !== 'analyzed-link') {
+    const u = new URL(window.location.href);
+    u.searchParams.set('event', id);
+    history.replaceState(null, '', u);
+  }
   const card = document.getElementById('eventCard');
   card.style.display = 'block';
   const evForAlarm = EVENTS.find(e => e.id === id);
@@ -687,6 +850,9 @@ function applyI18n() {
   document.title = t('doc_title');
   if (typeof refreshWarn === 'function') refreshWarn();
   searchInput.placeholder = t('search_ph');
+  document.getElementById('reqLink').placeholder = t('req_link_ph');
+  document.getElementById('reqEmail').placeholder = t('req_email_ph');
+  document.getElementById('reqNote').placeholder = t('req_note_ph');
   document.getElementById('langBtn').textContent = t('lang_btn');
   buildButtons();
   if (currentId) render(currentId);
@@ -697,6 +863,25 @@ document.getElementById('langBtn').addEventListener('click', () => {
   applyI18n();
 });
 applyI18n();
+// Deep link: ?event=<id> opens that event on load, and back/forward
+// follows the URL. Clicking an event button writes the id into the
+// URL (see pushEventUrl); render() keeps it in sync with replaceState.
+(function () {
+  const deepId = new URLSearchParams(window.location.search).get('event');
+  if (deepId && EVENTS.some(e => e.id === deepId)) {
+    const ev = EVENTS.find(e => e.id === deepId);
+    searchInput.value = loc(ev, 'title');
+    render(deepId);
+  }
+})();
+window.addEventListener('popstate', () => {
+  const id = new URLSearchParams(window.location.search).get('event');
+  if (id && EVENTS.some(e => e.id === id)) {
+    const ev = EVENTS.find(e => e.id === id);
+    searchInput.value = loc(ev, 'title');
+    render(id);
+  }
+});
 </script>
 <script>
 // Link analysis: a pasted article link that is not a registered event
@@ -1037,7 +1222,12 @@ function buildAnalyzed(parsed, url, outlet) {
     note: ANA_STR.ko.note, note_en: ANA_STR.en.note,
     sources: [{ outlet: outlet[0], outlet_en: outlet[1],
                 date: anaFmt(d), date_en: anaFmt(d),
-                topic: parsed.title || url, topic_en: parsed.title || url, url: url }]
+                topic: parsed.title || url, topic_en: parsed.title || url, url: url }],
+    // Searchable text includes the article body, so any word from the
+    // article finds this card, the same as the prebuilt events.
+    search: (shortTitle + ' ' + topics.join(' ') + ' ' + verdict + ' ' +
+      stats + ' ' + (parsed.title || '') + ' ' +
+      parsed.body.slice(0, 8000)).toLowerCase()
   };
 }
 const PEER_LABELS = {
@@ -1385,7 +1575,7 @@ async function analyzeLink(rawUrl) {
   EVENTS.push(ev);
   buildButtons();
   searchDrop.style.display = 'none';
-  searchInput.value = parsed.title || url;
+  if (parsed.title) searchInput.value = parsed.title;
   setAnaStatus(null);
   window.__anaRunning = false;
   render('analyzed-link');
